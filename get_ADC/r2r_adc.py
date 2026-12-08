@@ -23,7 +23,7 @@ class R2R_DAC:
 
 
 class R2R_ADC:
-    def __init__(self, dynamic_range, compare_time, verbose = False):
+    def __init__(self, dynamic_range, compare_time = 0.01, verbose = False):
         self.dynamic_range = dynamic_range
         self.verbose = verbose
         self.compare_time = compare_time
@@ -40,12 +40,10 @@ class R2R_ADC:
         gp.output(self.bits_gpio, 0)
         gp.cleanup()
     def sequential_counting_adc(self):
-        self.dac.set_number(0)
-        for lol in range (0, 255):
-            comp = gp.input(self.comp_gpio)
+        for lol in range (0, 256):
             self.dac.set_number(lol)
             time.sleep(self.compare_time)
-            if(comp == 1):
+            if(gp.input(self.comp_gpio) == 1):
                 return lol
         return lol
 
@@ -63,7 +61,7 @@ class R2R_ADC:
                 r = m
             else:
                 k = m
-            return k
+        return k
         
     def get_sar_voltage(self):
         return (self.successive_approximation_adc()/255 * self.dynamic_range)
@@ -73,6 +71,6 @@ if __name__ == "__main__":
     adc = R2R_ADC(3.183, 0.001)
     try:
         while True:
-            print(adc.get_sc_voltage())
+            print(adc.get_sar_voltage())
     finally:
         adc.deinit()
